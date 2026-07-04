@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+
+{% block header_title %}
+    <h1>SECURITY OPERATIONS CENTER</h1>
+    <p>Real-Time Intrusion Detection System active. Monitoring local traffic layers.</p>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column gap-4" id="dashboard-view-container">
+
+    <!-- SYSTEM HIGHLIGHT STATS CARDS -->
+    <div class="stats-container">
+        <!-- Card 1: Security Alarms -->
+        <div class="cyber-card">
+            <div class="card-indicator danger"></div>
+            <div class="stat-card-label">
+                <i class="fas fa-radiation text-danger"></i> Logged Threats
+            </div>
+            <div class="stat-card-value text-danger" id="total-alerts-card">0</div>
+        </div>
+
+        <!-- Card 2: Packets Sniffed -->
+        <div class="cyber-card">
+            <div class="card-indicator primary"></div>
+            <div class="stat-card-label">
+                <i class="fas fa-network-wired text-info"></i> Packets Sniffed
+            </div>
+            <div class="stat-card-value text-info" id="total-packets-card">0</div>
+        </div>
+
+        <!-- Card 3: Bandwidth Analyzed -->
+        <div class="cyber-card">
+            <div class="card-indicator success"></div>
+            <div class="stat-card-label">
+                <i class="fas fa-gauge-high text-success"></i> Bytes Captured
+            </div>
+            <div class="stat-card-value text-success" id="total-data-card">0 B</div>
+        </div>
+
+        <!-- Card 4: Operating State -->
+        <div class="cyber-card">
+            <div class="card-indicator primary"></div>
+            <div class="stat-card-label">
+                <i class="fas fa-cube text-primary"></i> Operating Engine
+            </div>
+            <div class="stat-card-value text-white d-flex align-items-center" style="font-size: 1.45rem; margin-top: 0.95rem;">
+                <span class="mono-font" style="letter-spacing: 0.5px;">
+                    {% if settings.get('simulator_mode') == 'true' %}
+                        SIMULATION MODE
+                    {% else %}
+                        LIVE MONITORING
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- MIDDLE ROW: STREAM & TIMELINE -->
+    <div class="row g-4">
+        <!-- Live Packet Stream Panel (Left) -->
+        <div class="col-xl-8">
+            <div class="cyber-card packet-stream-panel h-100">
+                <div class="packet-stream-header">
+                    <h5 class="m-0 font-weight-bold text-uppercase" style="letter-spacing: 0.5px; font-size: 0.95rem;">
+                        <i class="fas fa-ethernet text-info"></i> Live Network Packet Stream
+                    </h5>
+                    <span class="badge bg-dark border text-muted mono-font py-1 px-2 font-size-xs" style="font-size: 0.75rem;">
+                        MAX LIMIT: 40 PKTS
+                    </span>
+                </div>
+                <div class="packet-stream-body">
+                    <table class="cyber-table m-0">
+                        <thead>
+                            <tr class="packet-list-item" style="border-bottom: 2px solid var(--border-color); font-weight: 700; background: var(--bg-elevated);">
+                                <td class="text-secondary">Time</td>
+                                <td class="text-secondary">Source IP</td>
+                                <td class="text-secondary">Destination IP</td>
+                                <td class="text-secondary">Protocol</td>
+                                <td class="text-secondary text-end">Size</td>
+                                <td class="text-secondary">Info Summary</td>
+                            </tr>
+                        </thead>
+                        <tbody id="packet-stream-tbody">
+                            <tr id="no-packets-placeholder">
+                                <td colspan="6" class="text-center py-5 text-muted">
+                                    <div class="spinner-grow spinner-grow-sm text-info mb-2" role="status"></div>
+                                    <span class="d-block">Waiting for network packet streams... Ensure sniffer engine is active.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Real-Time Alarms Timeline (Right) -->
+        <div class="col-xl-4">
+            <div class="cyber-card h-100 d-flex flex-column" style="max-height: 440px;">
+                <h5 class="mb-3 font-weight-bold text-uppercase" style="letter-spacing: 0.5px; font-size: 0.95rem;">
+                    <i class="fas fa-triangle-exclamation text-danger"></i> Recent Threat Feed
+                </h5>
+                <div class="threat-timeline flex-grow-1" id="threats-timeline">
+                    <div id="no-alerts-placeholder" class="empty-placeholder">
+                        <i class="fas fa-shield-halved text-success"></i>
+                        <span>No security threats logged. System running clean.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM ROW: ANALYTICS & CHARTS -->
+    <div class="row g-4">
+        <!-- Throughput and Protocol Distribution -->
+        <div class="col-lg-8">
+            <div class="cyber-card h-100">
+                <h5 class="mb-4 font-weight-bold text-uppercase" style="letter-spacing: 0.5px; font-size: 0.95rem;">
+                    <i class="fas fa-chart-area text-info"></i> Traffic Flow & Volume Analytics
+                </h5>
+                <div class="row g-4 align-items-center">
+                    <div class="col-md-8">
+                        <div style="height: 220px;">
+                            <canvas id="throughputChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div style="height: 180px;">
+                            <canvas id="protocolChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attack Types Bar and Top Attacking IPs -->
+        <div class="col-lg-4">
+            <div class="cyber-card h-100">
+                <h5 class="mb-3 font-weight-bold text-uppercase" style="letter-spacing: 0.5px; font-size: 0.95rem;">
+                    <i class="fas fa-skull text-danger"></i> Top Suspect Profiles
+                </h5>
+                <div class="cyber-table-wrapper">
+                    <table class="cyber-table m-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Source Host IP</th>
+                                <th class="text-end">Severity Hits</th>
+                            </tr>
+                        </thead>
+                        <tbody id="top-ips-tbody">
+                            <tr>
+                                <td colspan="3" class="text-center text-muted py-3">No suspicious host logs recorded.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FULL WIDTH ATTACK BREAKDOWN -->
+    <div class="row">
+        <div class="col-12">
+            <div class="cyber-card">
+                <h5 class="mb-3 font-weight-bold text-uppercase" style="letter-spacing: 0.5px; font-size: 0.95rem;">
+                    <i class="fas fa-shield-virus text-warning"></i> Intrusion Alert Severity Distribution
+                </h5>
+                <div style="height: 160px;">
+                    <canvas id="attackTypeChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

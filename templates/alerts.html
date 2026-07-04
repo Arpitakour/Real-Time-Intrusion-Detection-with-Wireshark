@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block header_title %}
+    <h1>PERSISTENT THREAT DATABASE</h1>
+    <p>Auditing and searching historical alerts, anomalies, and network intrusions.</p>
+{% endblock %}
+
+{% block content %}
+<div class="cyber-card" id="alerts-view-container">
+    <div class="card-indicator primary"></div>
+
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <h5 class="m-0 font-weight-bold text-uppercase" style="letter-spacing: 0.5px; font-size: 0.95rem;">
+            <i class="fas fa-database text-info"></i> Security Alerts Ledger
+        </h5>
+        
+        <!-- GLOBAL CONTROL BUTTONS -->
+        <div class="d-flex gap-2">
+            <a href="/api/alerts/export" class="btn-cyber-outline" id="btn-export-csv">
+                <i class="fas fa-file-export"></i> Export Logs to CSV
+            </a>
+            <button type="button" class="btn-cyber-danger" id="btn-clear-db">
+                <i class="fas fa-trash-can"></i> Purge Alerts Ledger
+            </button>
+        </div>
+    </div>
+
+    <!-- FILTER BAR CONTROLS -->
+    <div class="filter-bar">
+        <!-- Text search query -->
+        <div class="search-input-wrapper">
+            <i class="fas fa-magnifying-glass"></i>
+            <input type="text" id="alerts-search-input" placeholder="Search by source IP, destination IP, attack descriptor...">
+        </div>
+
+        <!-- Severity dropdown -->
+        <select id="alerts-severity-filter" class="select-filter" aria-label="Filter alerts by severity level">
+            <option value="">All Severities</option>
+            <option value="CRITICAL">Critical</option>
+            <option value="HIGH">High</option>
+            <option value="MEDIUM">Medium</option>
+            <option value="LOW">Low</option>
+        </select>
+
+        <!-- Threat Type dropdown -->
+        <select id="alerts-type-filter" class="select-filter" aria-label="Filter alerts by attack scenario type">
+            <option value="">All Intrusion Types</option>
+            <option value="SYN Flood Attack">SYN Flood Attack</option>
+            <option value="Port Scan Discovery">Port Scan Discovery</option>
+            <option value="ICMP Flood Attack">ICMP Flood Attack</option>
+            <option value="Suspicious IP Communication">Suspicious IP Communication</option>
+            <option value="Brute Force Authentication">Brute Force Authentication</option>
+        </select>
+    </div>
+
+    <!-- MAIN INTERACTIVE LEDGER TABLE -->
+    <div class="cyber-table-wrapper">
+        <table class="cyber-table table-responsive m-0">
+            <thead>
+                <tr>
+                    <th style="width: 175px;">Audit Timestamp</th>
+                    <th style="width: 105px;">Severity</th>
+                    <th style="width: 180px;">Intrusion Scenario</th>
+                    <th style="width: 135px;">Source Host</th>
+                    <th style="width: 135px;">Destination Host</th>
+                    <th style="width: 90px;">Protocol</th>
+                    <th>Analytical Description</th>
+                </tr>
+            </thead>
+            <tbody id="alerts-tbody">
+                <tr>
+                    <td colspan="7" class="text-center py-5 text-muted">
+                        <i class="fas fa-circle-notch fa-spin text-info d-block font-size-xl mb-2"></i>
+                        Loading persistent network database loggers...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+{% endblock %}

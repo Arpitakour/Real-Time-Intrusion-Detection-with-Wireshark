@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Gateway - SentinelNet IDS</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- FontAwesome 6 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="login-body">
+
+    <div class="login-wrapper">
+        <div class="cyber-card">
+            <!-- Neon Edge Accent -->
+            <div class="card-indicator primary"></div>
+            
+            <div class="login-header">
+                <div class="login-logo">
+                    <i class="fas fa-shield-halved"></i>
+                </div>
+                <h2>SENTINELNET IDS</h2>
+                <p>Security Administrator Gateway Authentication</p>
+            </div>
+
+            {% if error %}
+            <div class="alert alert-danger border-0 py-2 px-3 mono-font text-center mb-4" style="background: hsla(0, 100%, 55%, 0.15); color: var(--color-danger); font-size: 0.85rem;" id="login-error-alert">
+                <i class="fas fa-exclamation-triangle mr-1"></i> {{ error }}
+            </div>
+            {% endif %}
+
+            <form action="{{ url_for('login') }}" method="POST" id="login-auth-form">
+                <div class="cyber-form-group">
+                    <label for="username" class="cyber-form-label">Administrator Account</label>
+                    <input type="text" name="username" id="username" class="cyber-input" placeholder="Enter username..." required autofocus>
+                </div>
+                
+                <div class="cyber-form-group">
+                    <label for="password" class="cyber-form-label">Security Keyphrase</label>
+                    <input type="password" name="password" id="password" class="cyber-input" placeholder="Enter password..." required>
+                </div>
+
+                <div class="cyber-form-group form-check my-3 text-muted" style="font-size: 0.82rem;">
+                    <input type="checkbox" class="form-check-input" id="remember-me" style="background-color: var(--bg-base); border-color: var(--border-color);">
+                    <label class="form-check-label" for="remember-me">Secure Session Remember Mode</label>
+                </div>
+
+                <button type="submit" class="btn-cyber w-100 justify-content-center py-2.5 mt-2" id="btn-login-submit">
+                    <i class="fas fa-key"></i> Authenticate Credentials
+                </button>
+            </form>
+        </div>
+        
+        <div class="text-center text-muted mt-3 mono-font" style="font-size: 0.72rem;">
+            WARNING: Private network system under active IDS surveillance.<br>
+            Unauthorized access attempts are legally binding and logged.
+        </div>
+    </div>
+
+</body>
+</html>
